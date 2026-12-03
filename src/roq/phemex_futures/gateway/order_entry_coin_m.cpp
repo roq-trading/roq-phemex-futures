@@ -170,15 +170,7 @@ void OrderEntryCoinM::operator()(Trace<ConnectionStatus> const &event, std::stri
 
 // server::OrderActionStream
 
-void OrderEntryCoinM::operator()(Trace<server::oms::OrderActionBatchBegin> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void OrderEntryCoinM::operator()(Trace<server::oms::OrderActionBatchCommit> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void OrderEntryCoinM::operator()(Trace<server::oms::OrderActionBatchRollback> const &) {
+void OrderEntryCoinM::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
