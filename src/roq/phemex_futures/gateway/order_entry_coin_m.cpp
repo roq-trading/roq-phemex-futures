@@ -174,27 +174,16 @@ void OrderEntryCoinM::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
-void OrderEntryCoinM::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
-  orders_create(event, order, ref_data, request_id);
+void OrderEntryCoinM::operator()(Trace<server::oms::Create> const &event) {
+  orders_create(event);
 }
 
-void OrderEntryCoinM::operator()(
-    Trace<ModifyOrder> const &,
-    server::oms::Order const &,
-    server::oms::RefData const &,
-    [[maybe_unused]] std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id) {
+void OrderEntryCoinM::operator()(Trace<server::oms::Modify> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
-void OrderEntryCoinM::operator()(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  orders_cancel(event, order, ref_data, request_id, previous_request_id);
+void OrderEntryCoinM::operator()(Trace<server::oms::Cancel> const &event) {
+  orders_cancel(event);
 }
 
 void OrderEntryCoinM::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
@@ -227,13 +216,13 @@ void OrderEntryCoinM::operator()(Trace<web::rest::Latency> const &event) {
 
 // orders-create
 
-void OrderEntryCoinM::orders_create(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
+void OrderEntryCoinM::orders_create(Trace<server::oms::Create> const &event) {
   profile_.orders_create([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, create_order] = event;
+    auto &[trace_info, create] = event;
+    auto &[order, ref_data, create_order, request_id] = create;
     auto helper = [&](auto &security) {
       auto path = shared_.api.order_management.orders_create;
       auto query = protocol::json::Encoder::orders_create_coin_m(encode_buffer_, create_order, order, ref_data, request_id, security);
@@ -360,17 +349,13 @@ void OrderEntryCoinM::operator()(Trace<protocol::json::OrdersCreateAck> const &e
 
 // orders-replace
 
-void OrderEntryCoinM::orders_replace(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id) {
+void OrderEntryCoinM::orders_replace(Trace<server::oms::Modify> const &event) {
   profile_.orders_replace([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, modify_order] = event;
+    auto &[trace_info, modify] = event;
+    auto &[order, ref_data, modify_order, request_id, previous_request_id] = modify;
     auto path = shared_.api.order_management.orders_replace;
     auto query = protocol::json::Encoder::orders_replace_coin_m(encode_buffer_, modify_order, order, ref_data, request_id);
     auto headers = account_.create_headers(trace_info, path, query, {}, request_id);
@@ -438,17 +423,13 @@ void OrderEntryCoinM::operator()(
 
 // orders-cancel
 
-void OrderEntryCoinM::orders_cancel(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    [[maybe_unused]] std::string_view const &previous_request_id) {
+void OrderEntryCoinM::orders_cancel(Trace<server::oms::Cancel> const &event) {
   profile_.orders_cancel([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_order] = event;
+    auto &[trace_info, cancel] = event;
+    auto &[order, ref_data, cancel_order, request_id, previous_request_id] = cancel;
     auto path = shared_.api.order_management.orders_cancel;
     auto query = protocol::json::Encoder::orders_cancel_coin_m(encode_buffer_, cancel_order, order, ref_data, request_id);
     auto headers = account_.create_headers(trace_info, path, query, {}, request_id);
