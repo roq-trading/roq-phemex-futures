@@ -4,6 +4,21 @@
   "values": [
     {
       "name": "Normal"
+    },
+    {
+      "name": "Start"
+    },
+    {
+      "name": "LiqCancelAllComplete"
+    },
+    {
+      "name": "LiqPendingCancelAll"
+    },
+    {
+      "name": "LiqPendingSellOff"
+    },
+    {
+      "name": "LiqSellOffComplete"
     }
   ]
 }
