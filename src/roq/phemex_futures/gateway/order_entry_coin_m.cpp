@@ -186,8 +186,8 @@ void OrderEntryCoinM::operator()(Trace<server::oms::Cancel> const &event) {
   orders_cancel(event);
 }
 
-void OrderEntryCoinM::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
-  orders_all(event, request_id);
+void OrderEntryCoinM::operator()(Trace<server::oms::CancelAll> const &event) {
+  orders_all(event);
 }
 
 // web::rest::Client::Handler
@@ -547,12 +547,13 @@ void OrderEntryCoinM::operator()(Trace<protocol::json::OrdersCancelAck> const &e
 
 // orders-all
 
-void OrderEntryCoinM::orders_all(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
+void OrderEntryCoinM::orders_all(Trace<server::oms::CancelAll> const &event) {
   profile_.orders_all([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_all_orders] = event;
+    auto &[trace_info, cancel_all] = event;
+    auto &[cancel_all_orders, request_id] = cancel_all;
     auto path = shared_.api.order_management.orders_all;
     auto helper = [&](auto &symbol) {
       auto query = protocol::json::Encoder::orders_all(encode_buffer_, cancel_all_orders, symbol, request_id);

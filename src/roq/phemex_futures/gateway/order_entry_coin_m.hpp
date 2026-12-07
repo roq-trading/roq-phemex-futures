@@ -58,7 +58,7 @@ struct OrderEntryCoinM final : public Base<OrderEntryCoinM>, public server::Orde
   void operator()(Trace<server::oms::Modify> const &) override;
   void operator()(Trace<server::oms::Cancel> const &) override;
 
-  void operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
+  void operator()(Trace<server::oms::CancelAll> const &) override;
 
   // web::rest::Client::Handler
 
@@ -86,7 +86,7 @@ struct OrderEntryCoinM final : public Base<OrderEntryCoinM>, public server::Orde
 
   // orders-all
 
-  void orders_all(Trace<CancelAllOrders> const &, std::string_view const &request_id);
+  void orders_all(Trace<server::oms::CancelAll> const &);
   void orders_all_ack(Trace<web::rest::Response> const &);
   void operator()(Trace<protocol::json::OrdersAllAck> const &);
 
