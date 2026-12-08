@@ -480,7 +480,6 @@ void MarketDataCoinM::subscribe(Symbol const &symbol, std::string_view const &to
       ++request_id_,
       topic,
       symbol);
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 
@@ -510,7 +509,6 @@ void MarketDataCoinM::subscribe(Symbol const &symbol, std::string_view const &to
       topic,
       symbol,
       depth);
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 
@@ -529,7 +527,6 @@ void MarketDataCoinM::subscribe(Symbol const &symbol, std::string_view const &to
       topic,
       symbol,
       interval.count());
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 

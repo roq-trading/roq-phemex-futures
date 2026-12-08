@@ -337,14 +337,6 @@ void DropCopyCoinM::operator()(Trace<protocol::json::AccountsOrdersPositions> co
     }
   }
   for (auto &item : accounts_orders_positions.orders) {
-    /*
-    log::warn("DEBUG item={}"sv, item);
-    log::warn(
-        "DEBUG exec_status={}, ord_status={}, leaves_qty={}, cum_qty={}, exec_qty={}, exec_price_ep={}, exec_fee_ev={}, exec_seq={}, last_liquidity_ind={},
-    trade_type={}"sv, item.exec_status, item.ord_status, item.leaves_qty, item.cum_qty, item.exec_qty, item.exec_price_ep, item.exec_fee_ev, item.exec_seq,
-        item.last_liquidity_ind,
-        item.trade_type);
-    */
     auto helper = [&](auto &security) {
       auto order_status = map(item.ord_status).template get<OrderStatus>();
       if (update_type == UpdateType::SNAPSHOT && utils::is_order_complete(order_status)) {  // download open orders
@@ -504,7 +496,6 @@ void DropCopyCoinM::operator()(Trace<protocol::json::AccountsOrdersPositions> co
       value_ev=3031957954
    */
   for (auto &item : accounts_orders_positions.positions) {
-    // log::warn("DEBUG item={}"sv, item);
     auto helper = [&]([[maybe_unused]] auto &security) {
       auto external_account = fmt::format("{}"sv, item.account_id);
       auto assigned_pos_balance = static_cast<double>(item.assigned_pos_balance_ev);  // scale ???
@@ -559,7 +550,6 @@ void DropCopyCoinM::send_ping(TraceInfo const &trace_info) {
 
 void DropCopyCoinM::send_login(TraceInfo const &trace_info) {
   auto message = account_.create_ws_login(trace_info, REQUEST_ID_AUTH);
-  // log::warn("DEBUG message={}"sv, message);
   (*connection_).send_text(message);
 }
 

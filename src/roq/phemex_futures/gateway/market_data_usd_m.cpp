@@ -453,7 +453,6 @@ void MarketDataUsdM::subscribe(Symbol const &symbol, std::string_view const &top
       ++request_id_,
       topic,
       symbol);
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 
@@ -483,7 +482,6 @@ void MarketDataUsdM::subscribe(Symbol const &symbol, std::string_view const &top
       topic,
       symbol,
       depth);
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 
@@ -502,7 +500,6 @@ void MarketDataUsdM::subscribe(Symbol const &symbol, std::string_view const &top
       topic,
       symbol,
       interval.count());
-  // log::warn(R"(DEBUG message="{}")"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 

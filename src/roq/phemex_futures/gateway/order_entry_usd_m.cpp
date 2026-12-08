@@ -245,7 +245,6 @@ void OrderEntryUsdM::orders_create(Trace<server::oms::Create> const &event) {
         .body = {},
         .quality_of_service = {},
     };
-    log::info<2>("DEBUG request={}"sv, request);
     auto callback = [this, user_id = order.user_id, order_id = order.order_id](auto &event, [[maybe_unused]] auto &request_id) {
       uint32_t version = 1;
       orders_create_ack(event, user_id, order_id, version);
@@ -257,7 +256,6 @@ void OrderEntryUsdM::orders_create(Trace<server::oms::Create> const &event) {
 void OrderEntryUsdM::orders_create_ack(Trace<web::rest::Response> const &event, uint8_t user_id, uint64_t order_id, uint32_t version) {
   profile_.orders_create_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
       auto response = server::oms::Response{
@@ -370,7 +368,6 @@ void OrderEntryUsdM::orders_replace(Trace<server::oms::Modify> const &event) {
         .body = {},
         .quality_of_service = {},
     };
-    log::info<2>("DEBUG request={}"sv, request);
     auto callback = [this, user_id = order.user_id, order_id = order.order_id, version = modify_order.version](auto &event, [[maybe_unused]] auto &request_id) {
       orders_replace_ack(event, user_id, order_id, version);
     };
@@ -381,7 +378,6 @@ void OrderEntryUsdM::orders_replace(Trace<server::oms::Modify> const &event) {
 void OrderEntryUsdM::orders_replace_ack(Trace<web::rest::Response> const &event, uint8_t user_id, uint64_t order_id, uint32_t version) {
   profile_.orders_replace_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
       auto response = server::oms::Response{
@@ -494,7 +490,6 @@ void OrderEntryUsdM::orders_cancel(Trace<server::oms::Cancel> const &event) {
         .body = {},
         .quality_of_service = {},
     };
-    log::info<2>("DEBUG request={}"sv, request);
     auto callback = [this, user_id = order.user_id, order_id = order.order_id, version = cancel_order.version](auto &event, [[maybe_unused]] auto &request_id) {
       orders_cancel_ack(event, user_id, order_id, version);
     };
@@ -505,7 +500,6 @@ void OrderEntryUsdM::orders_cancel(Trace<server::oms::Cancel> const &event) {
 void OrderEntryUsdM::orders_cancel_ack(Trace<web::rest::Response> const &event, uint8_t user_id, uint64_t order_id, uint32_t version) {
   profile_.orders_cancel_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
       auto response = server::oms::Response{
@@ -619,7 +613,6 @@ void OrderEntryUsdM::orders_all(Trace<server::oms::CancelAll> const &event) {
           .body = {},
           .quality_of_service = {},
       };
-      log::info<2>("DEBUG request={}"sv, request);
       auto callback = [this](auto &event, [[maybe_unused]] auto &request_id) { orders_all_ack(event); };
       (*connection_)(request, callback, request_id);
     };
@@ -633,7 +626,6 @@ void OrderEntryUsdM::orders_all(Trace<server::oms::CancelAll> const &event) {
 void OrderEntryUsdM::orders_all_ack(Trace<web::rest::Response> const &event) {
   profile_.orders_all_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
       auto cancel_all_orders_ack = CancelAllOrdersAck{
@@ -695,7 +687,6 @@ void OrderEntryUsdM::get_order(
         .body = {},
         .quality_of_service = {},
     };
-    log::info<2>("DEBUG request={}"sv, request);
     auto callback = [this, client_order_id = std::string{client_order_id}](auto &event, [[maybe_unused]] auto &request_id) {
       get_order_ack(event, client_order_id);
     };
@@ -706,12 +697,10 @@ void OrderEntryUsdM::get_order(
 void OrderEntryUsdM::get_order_ack(Trace<web::rest::Response> const &event, [[maybe_unused]] std::string_view const &client_order_id) {
   profile_.order_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
     };
     auto handle_success = [&](auto &body) {
-      log::warn("DEBUG {}"sv, body);
       protocol::json::GetOrderAck2 get_order_ack{body, decode_buffer_};
       log::info<2>("get_order_ack={}"sv, get_order_ack);
       create_trace_and_dispatch_2(trace_info, get_order_ack);
@@ -795,7 +784,6 @@ void OrderEntryUsdM::get_user_fills(TraceInfo const &trace_info) {
         .body = {},
         .quality_of_service = {},
     };
-    log::info<2>("DEBUG request={}"sv, request);
     auto callback = [this](auto &event, [[maybe_unused]] auto &request_id) { get_user_fills_ack(event); };
     (*connection_)(request, callback, "user-fills"sv);
   });
@@ -804,11 +792,12 @@ void OrderEntryUsdM::get_user_fills(TraceInfo const &trace_info) {
 void OrderEntryUsdM::get_user_fills_ack(Trace<web::rest::Response> const &event) {
   profile_.user_fills_ack([&]() {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
     };
-    auto handle_success = [&](auto &body) { log::warn("DEBUG {}"sv, body); };
+    auto handle_success = [&](auto &body) {
+      // XXX FIXME TODO
+    };
     process_response(event, handle_error, handle_success);
     request_.trades.commit(trace_info);
   });
