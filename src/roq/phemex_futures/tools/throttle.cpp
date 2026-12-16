@@ -145,8 +145,7 @@ void Throttle::operator()(Trace<web::rest::MessageEnd> const &event) {
       [[unlikely]] case TOO_MANY_REQUESTS: {  // 429
         // global => soft backoff on all
         if (retry_after_.count() == 0) {
-          auto now = clock::get_system();
-          retry_after_ = now + DEFAULT_BACKOFF;
+          retry_after_ = trace_info.origin_create_time + DEFAULT_BACKOFF;
         }
         break;
       }

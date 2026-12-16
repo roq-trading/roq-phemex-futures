@@ -795,7 +795,7 @@ void OrderEntryUsdM::get_user_fills_ack(Trace<web::rest::Response> const &event)
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(DEBUG origin={}, error={}, status={}, text="{}")"sv, origin, error, status, text);
     };
-    auto handle_success = [&](auto &body) {
+    auto handle_success = [&]([[maybe_unused]] auto &body) {
       // XXX FIXME TODO
     };
     process_response(event, handle_error, handle_success);
