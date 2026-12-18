@@ -231,7 +231,7 @@ void RestCoinM::get_products_ack(Trace<web::rest::Response> const &event, uint32
           create_trace_and_dispatch_2(trace_info, products_ack);
           download_.check(trace_info, state);
         } else {
-          auto error = map(products_ack.code).template get<Error>();
+          auto error = map(products_ack.code, products_ack.msg).template get<Error>();
           handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, products_ack.msg);
         }
       }
